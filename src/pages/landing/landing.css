@@ -239,6 +239,7 @@ html.dark .landing .card p {
 
 /* FOOTER */
 .landing .footer {
+  margin-top: auto;
   text-align: center;
   padding: 20px 30px;
   background: #111827;
