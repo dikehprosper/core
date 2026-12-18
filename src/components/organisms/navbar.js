@@ -16,7 +16,9 @@ const Navbar = ({ menuOpen, setMenuOpen }) => {
 
   return (
       <nav className="nav">
-          <h1>Core</h1>
+          <h1>
+              <a href="/">Core</a>
+          </h1>
           <div className="menu-icon" onClick={() => setMenuOpen(!menuOpen)}>
               {menuOpen ? <span style={{ fontSize: "20px", marginRight: "3px" }}>✕</span> : "☰"}
           </div>

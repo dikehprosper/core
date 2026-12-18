@@ -4,7 +4,6 @@ import "./auth.css";
 import { useEffect, useState } from "react";
 import Footer from "../../components/organisms/footer";
 import { useDispatch } from "react-redux";
-import { updateClientData } from "../../redux/features/client";
 import { APP_PAGES } from "../../utils/navigationRoutes";
 import {
   isNameValid,
@@ -14,6 +13,7 @@ import {
 import { useSignUpMutation } from "../../redux/services/auth";
 import useGoogleAuth from "./GoogleAuth";
 import AuthNavbar from "../../components/organisms/authNavbar";
+import { establishAuthSession } from "../../redux/services/authSession";
 
 export default function Register() {
   const dispatch = useDispatch();
@@ -90,19 +90,17 @@ export default function Register() {
 
     // Handle successful signup
     if (signUpSuccessful) {
-      // Store token for authentication persistence
-      window.localStorage.setItem("Tkn", `${signUpData?.accessToken}`);
-
-      // Save user data into Redux store
-      dispatch(
-        updateClientData({
-          userData: signUpData?.data,
-          isAuthChecked: true,
-        }),
-      );
-
-      // Redirect user to dashboard after successful signup
-      navigate(APP_PAGES.dashboard);
+      establishAuthSession(signUpData?.accessToken, dispatch)
+        .then(() => navigate(APP_PAGES.dashboard))
+        .catch(() => {
+          setIsError({
+            email: null,
+            password: null,
+            name: null,
+            message: "Account created, but your profile could not be loaded. Please sign in.",
+            customMessage: true,
+          });
+        });
     }
   }, [
     signUpSuccessful,
@@ -284,7 +282,7 @@ export default function Register() {
               <div className='auth-button-dashes' />
             </div>
 
-            {/* OAuth placeholder button (not yet implemented) */}
+            {/* Google OAuth button */}
             <button type='button' className='gmail-button' onClick={handleAuthWithGoogle} disabled={authWithGoogleLoading || signUpLoading} style={{ opacity: authWithGoogleLoading ? "0.7" : "1" }}>
               <img
                 src='https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg'

@@ -5,15 +5,13 @@ import { BsDashLg } from "react-icons/bs";
 import Footer from "../../components/organisms/footer";
 import {
   useLoginMutation,
-  useLoginWithGoogleMutation,
 } from "../../redux/services/auth";
 import { isPasswordValid, isValidateEmail } from "../../utils/helpers";
 import { useDispatch } from "react-redux";
-import { updateClientData } from "../../redux/features/client";
 import { APP_PAGES } from "../../utils/navigationRoutes";
-import { useGoogleLogin } from "@react-oauth/google";
 import useGoogleAuth from "./GoogleAuth";
 import AuthNavbar from "../../components/organisms/authNavbar";
+import { establishAuthSession } from "../../redux/services/authSession";
 
 export default function Login() {
   const dispatch = useDispatch();
@@ -24,7 +22,6 @@ export default function Login() {
 
   // UI state for toggling password visibility
   const [showPassword, setShowPassword] = useState(false);
-
   const navigate = useNavigate();
 
   // Centralized error state for UI feedback
@@ -87,19 +84,16 @@ export default function Login() {
 
     // Handle successful login response
     if (loginSuccessful) {
-      // Store auth token for session persistence
-      window.localStorage.setItem("Tkn", `${loginData?.accessToken}`);
-
-      // Save authenticated user data into global state (Redux)
-      dispatch(
-        updateClientData({
-          userData: loginData?.data,
-          isAuthChecked: true,
-        }),
-      );
-
-      // Redirect user to dashboard after successful login
-      navigate(APP_PAGES.dashboard);
+      establishAuthSession(loginData?.accessToken, dispatch)
+        .then(() => navigate(APP_PAGES.dashboard))
+        .catch(() => {
+          setIsError({
+            email: null,
+            password: null,
+            message: "Sign in succeeded, but your profile could not be loaded. Please try again.",
+            customMessage: true,
+          });
+        });
     }
   }, [
     loginSuccessful,
@@ -267,7 +261,7 @@ export default function Login() {
               <div className='auth-button-dashes' />
             </div>
 
-            {/* Google OAuth button (placeholder) */}
+            {/* Google OAuth button */}
             <button
               type='button'
               className='gmail-button'

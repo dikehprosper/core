@@ -1,8 +1,13 @@
 import { useGoogleLogin } from "@react-oauth/google";
+import { useDispatch } from "react-redux";
 import { useAuthWithGoogleMutation } from "../../redux/services/auth";
+import { establishAuthSession } from "../../redux/services/authSession";
 
 export default function useGoogleAuth(onSuccessRedirect, setError) {
+    const dispatch = useDispatch();
     const [doAuthWithGoogle, { isLoading }] = useAuthWithGoogleMutation();
+    const clientId = process.env.REACT_APP_GOOGLE_CLIENT_ID?.trim();
+    const isConfigured = Boolean(clientId && clientId !== "YOUR_GOOGLE_CLIENT_ID_HERE");
 
     const googleLogin = useGoogleLogin({
         flow: 'auth-code', 
@@ -12,9 +17,7 @@ export default function useGoogleAuth(onSuccessRedirect, setError) {
                     googleAuthcode: codeResponse.code
                 }).unwrap();
 
-                console.log("Google login successful, backend response:", result);
-                localStorage.setItem("Tkn", result.accessToken);
-                
+                await establishAuthSession(result?.accessToken, dispatch);
                 onSuccessRedirect();
             } catch (error) {
                 console.error("Google login error:", error);
@@ -28,6 +31,15 @@ export default function useGoogleAuth(onSuccessRedirect, setError) {
         },
     });
 
-    return { googleLogin, isLoading };
+    const startGoogleLogin = (...args) => {
+        if (!isConfigured) {
+            setError?.("Google sign-in isn't configured yet. Please contact the site administrator.");
+            return;
+        }
+
+        googleLogin(...args);
+    };
+
+    return { googleLogin: startGoogleLogin, isLoading };
 }
 

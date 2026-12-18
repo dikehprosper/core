@@ -1,7 +1,20 @@
+body:has(.auth-page-outer) {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
 .auth-page-outer {
   height: 100vh;
+  width: 100%;
   display: flex;
   flex-direction: column;
+  background: #fff;
+  color: #111827;
+}
+
+html.dark .auth-page-outer {
+  background: #000;
+  color: #e5e7eb;
 }
 
 .auth-page {
@@ -10,6 +23,11 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
+}
+
+.auth-page-outer .auth-page {
+  flex: 1;
+  height: auto;
 }
 
 .auth-box {
@@ -35,10 +53,9 @@ html.dark .auth-page-header h6 {
 
 .auth-nav {
   display: flex;
-  gap: 20px;
-  display: flex;
-  justify-content: space-between;
-  padding: 0px 40px;
+  justify-content: flex-start;
+  height: 70px;
+  padding: 0 40px;
   align-items: center;
   position: fixed;
   top: 0;
@@ -46,19 +63,56 @@ html.dark .auth-page-header h6 {
   width: 100%;
   z-index: 6;
   box-sizing: border-box;
+  background: inherit;
+  font-family: Arial, sans-serif;
 }
 
 .auth-nav a {
   text-decoration: none;
-  font-size: 22px;
 }
 
 html.light .auth-nav a {
   color: #333;
 }
 
+html.light .auth-nav {
+  background: #fff;
+}
+
 html.dark .auth-nav a {
   color: #e5e7eb;
+}
+
+html.dark .auth-nav {
+  background: #000;
+}
+
+.auth-nav h1 {
+  margin: 0;
+  font-size: 2em;
+}
+
+.auth-page-outer .footer {
+  margin-top: auto;
+  padding: 20px 30px;
+  background: #111827;
+  color: #fff;
+  text-align: center;
+}
+
+.auth-page-outer .footer p {
+  margin: 5px 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+html.dark .auth-page-outer .footer p {
+  color: #94a3b8;
+}
+
+.footer a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .auth-box-outer {
@@ -312,15 +366,10 @@ html.dark .password-forgot-password:hover {
 
 @media (max-width: 768px) {
   .auth-nav {
-    height: 60px;
-    padding: 0px 15px;
+    padding: 0 20px 0 15px;
   }
   .auth-page {
     padding: 0px 15px;
-  }
-
-  .auth-nav a {
-    font-size: 14px;
   }
 }
 

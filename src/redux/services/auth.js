@@ -1,32 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { axiosAuth } from "../../Config/axios";
 
 // Base API URL from environment variables
 const baseUrl = process.env.REACT_APP_API_URL;
-
-/**
- * Verifies and refreshes an access token
- *
- * Purpose:
- * Sends current access token to backend for validation/refresh
- * and stores updated token in localStorage.
- *
- * @async
- * @param {string} accessToken - Current user access token
- * @returns {Promise<string>} New refreshed access token
- */
-export const resetAccessToken = async (accessToken) => {
-  // Send token to backend verification endpoint
-  const data = await axiosAuth().post(`/token/verify`, { accessToken });
-
-  // Extract new token from response
-  const newToken = data?.data?.accessToken;
-
-  // Persist refreshed token locally
-  localStorage.setItem("Tkn", newToken);
-
-  return newToken;
-};
 
 /**
  * RTK Query Authentication API Slice

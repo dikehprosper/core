@@ -34,7 +34,7 @@ export default function Landing() {
                         </div>
                     </div>
                 </section>
-            {/* FEATURES */}
+                {/* FEATURES */}
                 <section className="features">
                     {LANDING_PAGE_CARD_DATA.map((item, index) => (
                         <div className="card" key={index}>

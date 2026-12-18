@@ -10,10 +10,15 @@ import Landing from "./pages/landing/Landing";
 import PublicGuard from "./components/wrappers/guards/PublicRoute";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
-import Dashboard from "./pages/dashboard/Dashboard";
+import Dashboard from "./pages/protected/dashboard/Dashboard";
 import { ModalProvider } from "./context/ModalProvider";
 import { ToastProvider } from "./context/ToastProvider";
-import DashboardWrapper from "./components/wrappers/DashBoardWrapper";
+import Profile from "./pages/protected/account/Profile";
+import Security from "./pages/protected/account/Security";
+import Settings from "./pages/protected/account/Settings";
+import ActivityPage from "./pages/protected/account/ActivityPage";
+import Protected from "./pages/protected/Protected";
+import PreviewGate from "./utils/PreviewGate";
 
 function App() {
   const queryClient = new QueryClient({
@@ -30,6 +35,7 @@ function App() {
       <ToastProvider>
         <PersistGate loading={<div>Loading...</div>} persistor={persistor}>
           <QueryClientProvider client={queryClient}>
+            <PreviewGate>
             <BrowserRouter>
               <ModalProvider>
                 <Routes>
@@ -58,17 +64,18 @@ function App() {
                       <ResetPassword />
                     </PublicGuard>
                   } />
-                  <Route path="/dashboard" element={
-                    <ProtectedRoute>
-                      <DashboardWrapper>
-                        <Dashboard />
-                      </DashboardWrapper>
-                    </ProtectedRoute>
-                  } />
+                    <Route path="/dashboard" element={<Protected />}>
+                      <Route index element={<Dashboard />} />
+                      <Route path="profile" element={<Profile />} />
+                      <Route path="activity" element={<ActivityPage />} />
+                      <Route path="security" element={<Security />} />
+                      <Route path="settings" element={<Settings />} />
+                    </Route>
 
                 </Routes>
               </ModalProvider>
             </BrowserRouter>
+            </PreviewGate>
           </QueryClientProvider>
         </PersistGate>
       </ToastProvider>
